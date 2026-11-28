@@ -1,0 +1,116 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mlops"
+version = "0.1.0"
+description = "Reproducible MLOps primitives published to a shared Python package feed."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+authors = [{ name = "mlops" }]
+keywords = ["mlops", "machine-learning", "pipelines", "model-registry", "reproducibility"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Typing :: Typed",
+]
+dependencies = [
+  "mlflow>=3.18.0",
+  "pandas>=3.1.1",
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.3,<3",
+  "pyyaml>=6.0,<7",
+  "scikit-learn>=1.9.1",
+]
+
+[project.scripts]
+mlops = "mlops.cli:main"
+
+[project.urls]
+Issues = "https://github.com/metin/mlops/issues"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "pre-commit>=4.0",
+  "types-pyyaml>=6.0",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/README.md",
+  "/pyproject.toml",
+]
+
+[tool.uv]
+package = true
+default-groups = ["dev"]
+# Use the OS trust store so corporate CAs (and private feeds) work.
+system-certs = true
+
+# Point this index at your shared feed when you are ready to publish
+# or consume internal packages. Leave it commented so `uv lock` stays
+# public-PyPI-only until credentials exist.
+#
+# [[tool.uv.index]]
+# name = "mlops-feed"
+# url = "https://pkgs.dev.azure.com/ORG/PROJECT/_packaging/FEED/pypi/simple/"
+# publish-url = "https://pkgs.dev.azure.com/ORG/PROJECT/_packaging/FEED/pypi/upload/"
+# explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-q", "--strict-markers", "--strict-config"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["mlops"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_empty = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["mlops"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["numpy"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true

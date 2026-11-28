@@ -1,0 +1,6 @@
+schema_version: "1"
+experiment_name: churn
+seed: 42
+artifact_root: .mlops/artifacts
+tracking_uri: null
+registry_uri: null

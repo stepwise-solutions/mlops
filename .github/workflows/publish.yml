@@ -1,0 +1,26 @@
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version-file: ".python-version"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run pytest
+      - run: uv build
+      - name: Publish to the shared package feed
+        env:
+          UV_PUBLISH_URL: ${{ secrets.MLOPS_FEED_URL }}
+          UV_PUBLISH_USERNAME: ${{ secrets.MLOPS_FEED_USERNAME }}
+          UV_PUBLISH_PASSWORD: ${{ secrets.MLOPS_FEED_PASSWORD }}
+        run: uv publish --publish-url "$UV_PUBLISH_URL"

@@ -96,9 +96,7 @@ ipython_config.py
 # Pipfile.lock
 
 # uv
-#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
+# Commit uv.lock so CI and local installs resolve the same versions.
 # uv.lock
 
 # poetry
@@ -221,3 +219,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local MLOps run artifacts
+/.mlops/
+/mlruns/
+/models/
+*.pkl
+*.joblib
