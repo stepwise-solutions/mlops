@@ -1,0 +1,9 @@
+schema_version: "1"
+experiment_name: housing-price-regression
+seed: 42
+run_name: baseline
+tracking_uri: sqlite:///.mlops/mlflow.db
+artifact_root: .mlops/artifacts
+# Data lives in the local S3 mimic (not shipped with the package):
+#   s3://mlops-lake/raw/housing/sale_prices/year=2026/month=11/part-0000.csv
+# Path is passed via --data-path on the job (see jobs/simple_regression.py).

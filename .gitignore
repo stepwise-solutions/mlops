@@ -223,6 +223,19 @@ __marimo__/
 # Local MLOps run artifacts
 /.mlops/
 /mlruns/
+/mlflow.db
 /models/
 *.pkl
 *.joblib
+notebooks/**/mlflow.db
+notebooks/**/*.executed.ipynb
+
+# Local S3-style datalake (not part of the published package)
+/datalake/**
+!/datalake/README.md
+
+# Notebooks: keep sources, ignore checkpoints and local scratch outputs
+.ipynb_checkpoints/
+notebooks/**/outputs/*
+!notebooks/**/outputs/.gitkeep
+notebooks/**/.virtual_documents/

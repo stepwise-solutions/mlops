@@ -19,3 +19,7 @@ class ArtifactError(MlopsError):
 
 class PipelineError(MlopsError):
     """Raised when a pipeline step fails."""
+
+
+class TrackingError(MlopsError):
+    """Raised when experiment tracking or model logging fails."""

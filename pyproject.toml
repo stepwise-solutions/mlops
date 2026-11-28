@@ -46,6 +46,13 @@ dev = [
   "pre-commit>=4.0",
   "types-pyyaml>=6.0",
 ]
+# Local exploration only — never shipped in the wheel. Install with:
+#   uv sync --group notebooks
+notebooks = [
+  "jupyterlab>=4.3",
+  "ipykernel>=6.29",
+  "ipywidgets>=8.1",
+]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -54,6 +61,10 @@ include = [
   "/README.md",
   "/pyproject.toml",
 ]
+# notebooks/ lives at the repo root and is intentionally omitted from sdist/wheel.
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mlops"]
 
 [tool.uv]
 package = true
@@ -88,7 +99,13 @@ quote-style = "double"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-q", "--strict-markers", "--strict-config"]
-filterwarnings = ["error"]
+filterwarnings = [
+  "error",
+  # Third-party noise from MLflow / its SQLAlchemy models / pandas 3.
+  "ignore::sqlalchemy.exc.SADeprecationWarning",
+  "ignore::pandas.errors.Pandas4Warning",
+  "ignore::UserWarning:mlflow.*",
+]
 
 [tool.coverage.run]
 source = ["mlops"]

@@ -16,15 +16,20 @@ Downstream jobs install a **versioned wheel**. Local development and CI install 
 | `DatasetRef` | Dataset pointer with a SHA-256 fingerprint |
 | `seed_everything` / `environment_fingerprint` | Run-level reproducibility metadata |
 | `mlops doctor` | Confirms a feed install actually works |
+| `MlflowTracker` / `MlflowRegistry` | MLflow adapters for the tracking/registry protocols |
+| `productionize_sklearn_model` | Log params/metrics + sklearn model (+ optional register) |
 
-Protocols (`ExperimentTracker`, `ModelRegistry`, `ArtifactStore`) are the extension points. In-memory and local backends ship so tests and first jobs do not need cloud credentials.
+Protocols (`ExperimentTracker`, `ModelRegistry`, `ArtifactStore`) are the extension points. In-memory backends are for tests; MLflow backends productionize jobs.
 
 ## Layout
 
 ```text
-src/mlops/          library code (src layout, PEP 561 typed)
+src/mlops/          library code (src layout, PEP 561 typed) — published
 tests/              pytest suite
-examples/job.yaml   sample job config
+notebooks/          local DS exploration — NOT in the wheel
+jobs/               production scripts — NOT in the wheel
+datalake/           local S3 mimic (gitignored data) — NOT in the wheel
+configs/            job YAML settings (experiment, seed, tracking URI)
 .python-version     canonical interpreter for this repo
 uv.lock             pinned toolchain for local + CI
 .github/workflows/  test matrix and tag-triggered publish
@@ -43,6 +48,27 @@ uv sync --frozen
 uv run mlops doctor
 uv run pytest
 ```
+
+### Notebooks (data science exploration)
+
+`notebooks/` is for local model exploration. It is **not** included in the published package. Jupyter lives in an optional dependency group so CI and the wheel stay lean:
+
+```bash
+uv sync --group notebooks
+uv run --group notebooks jupyter lab
+```
+
+Use the repo `.venv` as the kernel so `import mlops` resolves to the editable install. See [`notebooks/README.md`](notebooks/README.md).
+
+### Jobs (promote a notebook)
+
+After a notebook experiment is stable, copy the functions into `jobs/` and call `productionize_sklearn_model`:
+
+```bash
+uv run python jobs/simple_regression.py --config configs/simple_regression.yaml
+```
+
+See [`jobs/README.md`](jobs/README.md).
 
 Common tasks:
 
@@ -129,7 +155,7 @@ from mlops import (
     environment_fingerprint,
 )
 
-settings = load_settings("examples/job.yaml")
+settings = load_settings("configs/simple_regression.yaml")
 seed_everything(settings.seed)
 
 tracker = InMemoryTracker()
